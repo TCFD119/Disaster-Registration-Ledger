@@ -306,6 +306,222 @@
             flex-shrink: 0;
         }
 
+        /* 統一細緻捲軸樣式 */
+        .column::-webkit-scrollbar,
+        .history-list::-webkit-scrollbar,
+        #personContainer::-webkit-scrollbar {
+            width: 6px;
+        }
+        .column::-webkit-scrollbar-track,
+        .history-list::-webkit-scrollbar-track,
+        #personContainer::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .column::-webkit-scrollbar-thumb,
+        .history-list::-webkit-scrollbar-thumb,
+        #personContainer::-webkit-scrollbar-thumb {
+            background-color: var(--scrollbar-thumb);
+            border-radius: var(--radius-pill);
+        }
+        .column::-webkit-scrollbar-thumb:hover,
+        .history-list::-webkit-scrollbar-thumb:hover,
+        #personContainer::-webkit-scrollbar-thumb:hover {
+            background-color: var(--scrollbar-hover);
+        }
+
+        /* =========================================
+           2K (2560x1440 / 16:9) 與高解析寬螢幕專屬滿版比例
+           ========================================= */
+        @media (min-width: 1800px) and (min-height: 920px) {
+            html, body {
+                height: 100%;
+                overflow: hidden;
+            }
+            body {
+                padding: 0;
+            }
+            .container {
+                width: 100%;
+                max-width: 2560px;
+                height: 100vh;
+                padding: 18px 24px 20px 24px;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+            .top-bar {
+                flex-shrink: 0;
+                margin-bottom: 18px;
+            }
+            .main-layout {
+                flex: 1;
+                min-height: 0;
+                grid-template-columns: 0.96fr 1.16fr 1.18fr;
+                gap: 22px;
+                align-items: stretch;
+            }
+            .column {
+                height: 100%;
+                min-height: 0;
+                overflow-y: auto;
+                padding: 2px 4px 4px 2px;
+            }
+            .sticky-column {
+                position: static;
+                top: auto;
+                max-height: none;
+                height: 100%;
+                min-height: 0;
+                overflow-y: auto;
+                padding: 2px 6px 4px 2px;
+            }
+
+            /* 左欄：最近紀錄自動填滿剩餘高度，切齊底部 */
+            .section-history {
+                flex: 1 1 0;
+                min-height: 170px;
+                display: flex;
+                flex-direction: column;
+            }
+            .section-history .history-list {
+                flex: 1;
+                min-height: 0;
+                max-height: none;
+            }
+
+            /* 中欄：出勤人員自動填滿剩餘高度，切齊底部 */
+            .section-person {
+                flex: 1 1 0;
+                min-height: 260px;
+                display: flex;
+                flex-direction: column;
+            }
+            #personContainer {
+                flex: 1;
+                min-height: 0;
+                overflow-y: auto;
+                padding-right: 4px;
+            }
+
+            /* 右欄：初報/結報/處理情形均勻撐滿高度，且文字完整顯示不被壓縮 */
+            .sticky-column .section-group {
+                flex: 1 0 auto;
+                display: flex;
+                flex-direction: column;
+            }
+            .sticky-column .output-box {
+                flex: 1 0 auto;
+            }
+        }
+
+        /* 2K 2560x1440 專屬字級、間距與觸控比例最佳化 */
+        @media (min-width: 2200px) {
+            .container {
+                padding: 20px 30px 24px 30px;
+            }
+            .top-bar {
+                padding: 16px 28px;
+                margin-bottom: 22px;
+            }
+            .brand-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 25px;
+            }
+            .top-bar h1 {
+                font-size: 28px;
+            }
+            .top-bar-sub {
+                font-size: 14.5px;
+            }
+            .theme-toggle-btn,
+            .reset-all-btn {
+                font-size: 15.5px;
+                padding: 10px 20px;
+            }
+            .main-layout {
+                grid-template-columns: 0.94fr 1.18fr 1.18fr;
+                gap: 26px;
+            }
+            .column {
+                gap: 22px;
+            }
+            .section-group {
+                padding: 24px 28px;
+            }
+            .section-group h3 {
+                font-size: 20px;
+                margin-bottom: 18px;
+                padding-bottom: 13px;
+            }
+            .count-badge {
+                font-size: 14px;
+                padding: 4px 14px;
+            }
+            .mini-clear-btn {
+                font-size: 13px;
+                padding: 4px 12px;
+            }
+            .field-block {
+                margin-bottom: 20px;
+            }
+            label.field-label {
+                font-size: 14.5px;
+                margin-bottom: 7px;
+            }
+            input[type="text"], input[type="date"], select {
+                padding: 13px 16px;
+                font-size: 16.5px;
+            }
+            .time-24h-selects select {
+                min-width: 82px;
+                padding: 13px 12px;
+            }
+            .preset-group {
+                gap: 8px;
+                margin-top: 10px;
+            }
+            .preset-btn {
+                font-size: 14px;
+                padding: 6px 14px;
+            }
+            .grid-options {
+                gap: 10px;
+            }
+            .checkbox-card {
+                font-size: 16px;
+                padding: 9px 18px;
+            }
+            .category-badge {
+                font-size: 13.5px;
+                padding: 4px 12px;
+                margin-top: 18px;
+                margin-bottom: 12px;
+            }
+            .output-box {
+                font-size: 17.5px;
+                line-height: 1.8;
+                padding: 18px 20px;
+                min-height: 112px;
+            }
+            .copy-header-btn {
+                font-size: 15px;
+                padding: 8px 18px;
+            }
+            .edit-hint {
+                font-size: 13px;
+                margin-top: 8px;
+            }
+            .history-item {
+                padding: 12px 16px;
+                font-size: 15px;
+            }
+            .history-item-sub,
+            .history-restore {
+                font-size: 13px;
+            }
+        }
+
         /* 右側黏性欄位 */
         .sticky-column {
             position: sticky;
@@ -749,7 +965,7 @@
             <div class="brand-icon">🚒</div>
             <div>
                 <h1>中山分隊案件處理情形 登打輔助系統</h1>
-                <div class="top-bar-sub">24小時制即時產出 ｜ 自動暫存草稿 ｜ 護眼低眩光介面</div>
+                <div class="top-bar-sub">2K 滿版 16:9 最佳化 ｜ 24小時制即時產出 ｜ 護眼低眩光介面</div>
             </div>
         </div>
         <div class="top-actions">
