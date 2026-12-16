@@ -1,257 +1,524 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>📋 中山分隊案件處理情形 登打輔助系統</title>
     <style>
-        /* 現代化色彩變數 */
-        :root {
+        /* =========================================
+           主題變數：預設「護眼深色模式」，另有「柔和暖灰模式」
+           ========================================= */
+        :root, [data-theme="dark"] {
+            color-scheme: dark;
+
+            /* 頁面與卡片背景 (低眩光深石板色) */
+            --bg-color: #0b1120;
+            --bg-dot: #1e293b;
+            --topbar-bg: rgba(23, 32, 51, 0.92);
+            --card-bg: #151e30;
+            --surface-bg: #0f172a;
+            --surface-hover: #1a253a;
+            --text-main: #e2e8f0;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: #293548;
+            --divider-color: #233044;
+            --scrollbar-thumb: #334155;
+            --scrollbar-hover: #475569;
+
             /* 橘黃色系 (基本資訊) */
             --info-main: #f59e0b;
-            --info-light: #fffbeb;
-            --info-border: #fcd34d;
-            --info-ring: rgba(245, 158, 11, 0.2);
+            --info-accent: #fbbf24;
+            --info-soft: rgba(245, 158, 11, 0.12);
+            --info-border: rgba(245, 158, 11, 0.35);
+            --info-ring: rgba(245, 158, 11, 0.25);
 
             /* 紅色系 (車輛) */
-            --car-main: #ef4444;
-            --car-light: #fef2f2;
-            --car-border: #fca5a5;
-            --car-ring: rgba(239, 68, 68, 0.2);
+            --car-main: #dc2626;
+            --car-accent: #ef4444;
+            --car-soft: rgba(239, 68, 68, 0.14);
+            --car-border: rgba(239, 68, 68, 0.35);
+            --car-ring: rgba(239, 68, 68, 0.28);
 
             /* 藍色系 (人員) */
-            --person-main: #3b82f6;
-            --person-light: #eff6ff;
-            --person-border: #bfdbfe;
-            --person-ring: rgba(59, 130, 246, 0.2);
+            --person-main: #2563eb;
+            --person-accent: #3b82f6;
+            --person-text: #93c5fd;
+            --person-soft: rgba(59, 130, 246, 0.14);
+            --person-border: rgba(59, 130, 246, 0.35);
+            --person-ring: rgba(59, 130, 246, 0.28);
 
             /* 綠色系 (分隊初報) */
-            --out1-main: #10b981;
-            --out1-light: #ecfdf5;
-            --out1-border: #a7f3d0;
-            --out1-ring: rgba(16, 185, 129, 0.2);
+            --out1-main: #059669;
+            --out1-accent: #10b981;
+            --out1-card-grad: linear-gradient(180deg, #151e30 0%, #122524 100%);
+            --out1-border: rgba(16, 185, 129, 0.38);
+            --out1-ring: rgba(16, 185, 129, 0.25);
 
             /* 紫色系 (分隊結報) */
-            --out2-main: #8b5cf6;
-            --out2-light: #faf5ff;
-            --out2-border: #ddd6fe;
-            --out2-ring: rgba(139, 92, 246, 0.2);
+            --out2-main: #7c3aed;
+            --out2-accent: #8b5cf6;
+            --out2-card-grad: linear-gradient(180deg, #151e30 0%, #1c1933 100%);
+            --out2-border: rgba(139, 92, 246, 0.38);
+            --out2-ring: rgba(139, 92, 246, 0.25);
 
             /* 粉紅色系 (處理情形) */
-            --out3-main: #ec4899;
-            --out3-light: #fdf2f8;
-            --out3-border: #fbcfe8;
-            --out3-ring: rgba(236, 72, 153, 0.2);
-            
-            /* 中性色系 */
-            --bg-color: #f8fafc;
-            --card-bg: #ffffff;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-            
-            /* 圓角與陰影 */
-            --radius-xl: 20px;
-            --radius-lg: 14px;
-            --radius-md: 10px;
+            --out3-main: #db2777;
+            --out3-accent: #ec4899;
+            --out3-card-grad: linear-gradient(180deg, #151e30 0%, #291828 100%);
+            --out3-border: rgba(236, 72, 153, 0.38);
+            --out3-ring: rgba(236, 72, 153, 0.25);
+
+            /* 灰藍色系 (歷史紀錄) */
+            --hist-main: #64748b;
+            --hist-border: #334155;
+
+            /* 陰影與圓角 */
+            --radius-xl: 18px;
+            --radius-lg: 12px;
+            --radius-md: 9px;
             --radius-pill: 999px;
-            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.025);
-            --shadow-hover: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+            --shadow-md: 0 6px 18px -4px rgba(0, 0, 0, 0.45);
+            --shadow-hover: 0 10px 26px -6px rgba(0, 0, 0, 0.6);
+            --toast-bg: #e2e8f0;
+            --toast-text: #0f172a;
+        }
+
+        /* 柔和暖灰護眼模式 (非刺眼純白，適合日間強光環境) */
+        [data-theme="soft"] {
+            color-scheme: light;
+
+            --bg-color: #d8dee6;
+            --bg-dot: #c3ccd8;
+            --topbar-bg: rgba(233, 238, 244, 0.94);
+            --card-bg: #e8edf2;
+            --surface-bg: #dfe5ec;
+            --surface-hover: #edf1f5;
+            --text-main: #1e293b;
+            --text-secondary: #334155;
+            --text-muted: #526277;
+            --border-color: #c2cbd6;
+            --divider-color: #cfd7e0;
+            --scrollbar-thumb: #9aa7b8;
+            --scrollbar-hover: #7c8b9e;
+
+            --info-main: #b45309;
+            --info-accent: #d97706;
+            --info-soft: rgba(217, 119, 6, 0.12);
+            --info-border: rgba(217, 119, 6, 0.35);
+            --info-ring: rgba(217, 119, 6, 0.2);
+
+            --car-main: #b91c1c;
+            --car-accent: #dc2626;
+            --car-soft: rgba(220, 38, 38, 0.1);
+            --car-border: rgba(220, 38, 38, 0.32);
+            --car-ring: rgba(220, 38, 38, 0.22);
+
+            --person-main: #1d4ed8;
+            --person-accent: #2563eb;
+            --person-text: #1d4ed8;
+            --person-soft: rgba(37, 99, 235, 0.1);
+            --person-border: rgba(37, 99, 235, 0.32);
+            --person-ring: rgba(37, 99, 235, 0.22);
+
+            --out1-main: #047857;
+            --out1-accent: #059669;
+            --out1-card-grad: linear-gradient(180deg, #e8edf2 0%, #dcebe5 100%);
+            --out1-border: rgba(5, 150, 105, 0.35);
+            --out1-ring: rgba(5, 150, 105, 0.2);
+
+            --out2-main: #6d28d9;
+            --out2-accent: #7c3aed;
+            --out2-card-grad: linear-gradient(180deg, #e8edf2 0%, #e4dff0 100%);
+            --out2-border: rgba(124, 58, 237, 0.35);
+            --out2-ring: rgba(124, 58, 237, 0.2);
+
+            --out3-main: #be185d;
+            --out3-accent: #db2777;
+            --out3-card-grad: linear-gradient(180deg, #e8edf2 0%, #eedee6 100%);
+            --out3-border: rgba(219, 39, 119, 0.35);
+            --out3-ring: rgba(219, 39, 119, 0.2);
+
+            --hist-main: #475569;
+            --hist-border: #b8c2cf;
+
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+            --shadow-hover: 0 8px 20px -6px rgba(15, 23, 42, 0.12);
+            --toast-bg: #1e293b;
+            --toast-text: #f1f5f9;
+        }
+
+        * {
+            box-sizing: border-box;
         }
 
         body {
             font-family: "SF Pro TC", "SF Pro Text", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
             background-color: var(--bg-color);
-            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
-            background-size: 24px 24px;
+            background-image: radial-gradient(var(--bg-dot) 1px, transparent 1px);
+            background-size: 22px 22px;
             color: var(--text-main);
             margin: 0;
-            padding: 30px 0 60px 0; 
-            box-sizing: border-box;
-            line-height: 1.6;
+            padding: 18px 0 40px 0;
+            line-height: 1.55;
             -webkit-font-smoothing: antialiased;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
         /* 針對 2K 顯示器最佳化的寬度設定 */
         .container {
-            width: 98%; 
-            max-width: 2560px; /* 完美匹配 2K 解析度寬度 */
+            width: 97%;
+            max-width: 2480px;
             margin: 0 auto;
         }
 
-        .header-title {
-            text-align: center;
-            margin-bottom: 40px;
-        }
-        
-        .header-title h2 {
-            display: inline-flex;
+        /* 頂部儀表板列 */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
             align-items: center;
-            gap: 12px;
-            color: var(--text-main);
-            margin: 0;
-            font-size: 32px;
-            font-weight: 800;
-            letter-spacing: 1px;
-            padding: 12px 28px;
-            background: var(--card-bg);
-            border-radius: var(--radius-pill);
+            gap: 16px;
+            flex-wrap: wrap;
+            background: var(--topbar-bg);
+            backdrop-filter: blur(10px);
+            padding: 14px 24px;
+            border-radius: var(--radius-xl);
             box-shadow: var(--shadow-md);
-            border: 1px solid rgba(255,255,255,0.8);
+            border: 1px solid var(--border-color);
+            margin-bottom: 22px;
         }
 
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #dc2626, #d97706);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 4px 10px rgba(220, 38, 38, 0.3);
+        }
+
+        .top-bar h1 {
+            margin: 0;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: var(--text-main);
+        }
+
+        .top-bar-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .theme-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            background: var(--surface-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .theme-toggle-btn:hover {
+            border-color: var(--person-accent);
+            background: var(--surface-hover);
+            transform: translateY(-1px);
+        }
+        .theme-toggle-btn:active { transform: scale(0.96); }
+
+        .reset-all-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 18px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #f87171;
+            background: var(--car-soft);
+            border: 1.5px solid var(--car-border);
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        [data-theme="soft"] .reset-all-btn {
+            color: #b91c1c;
+        }
+        .reset-all-btn:hover {
+            background: var(--car-main);
+            border-color: var(--car-main);
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px var(--car-ring);
+        }
+        .reset-all-btn:active { transform: scale(0.96); }
+
+        /* 三欄主版面 */
         .main-layout {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 32px;
+            grid-template-columns: 1fr 1.12fr 1.12fr;
+            gap: 22px;
             align-items: start;
         }
 
-        @media (max-width: 1200px) {
+        @media (max-width: 1280px) {
+            .main-layout { grid-template-columns: 1fr 1fr; }
+            .sticky-column { grid-column: 1 / -1; position: static !important; max-height: none !important; }
+        }
+
+        @media (max-width: 820px) {
             .main-layout { grid-template-columns: 1fr; }
-            .sticky-column { position: static !important; max-height: none !important; }
         }
 
         .column {
             display: flex;
             flex-direction: column;
-            gap: 28px;
+            gap: 20px;
             min-width: 0;
         }
 
-        /* 右側滾動條美化 */
+        /* 防止卡片在 sticky flex 容器中被壓縮截斷 */
+        .column > .section-group {
+            flex-shrink: 0;
+        }
+
+        /* 右側黏性欄位 */
         .sticky-column {
             position: sticky;
-            top: 24px;
-            max-height: calc(100vh - 48px);
+            top: 18px;
+            max-height: calc(100vh - 36px);
             overflow-y: auto;
-            padding-right: 8px;
+            padding: 2px 6px 12px 2px;
         }
         .sticky-column::-webkit-scrollbar { width: 6px; }
         .sticky-column::-webkit-scrollbar-track { background: transparent; }
         .sticky-column::-webkit-scrollbar-thumb {
-            background-color: #cbd5e1;
+            background-color: var(--scrollbar-thumb);
             border-radius: var(--radius-pill);
         }
-        .sticky-column::-webkit-scrollbar-thumb:hover { background-color: #94a3b8; }
+        .sticky-column::-webkit-scrollbar-thumb:hover { background-color: var(--scrollbar-hover); }
 
         /* 區塊共用樣式 */
         .section-group {
             background: var(--card-bg);
-            padding: 32px;
+            padding: 22px 24px;
             border-radius: var(--radius-xl);
             box-shadow: var(--shadow-md);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: box-shadow 0.25s ease, background-color 0.25s ease;
             position: relative;
-            border: 1px solid rgba(0,0,0,0.03);
-            overflow: hidden;
+            border: 1px solid var(--border-color);
         }
-        .section-group:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+        .section-group:hover {
+            box-shadow: var(--shadow-hover);
+        }
         .section-group::before {
             content: "";
             position: absolute;
-            left: 0; top: 0; bottom: 0; width: 6px;
+            left: 0; top: 14px; bottom: 14px; width: 5px;
+            border-radius: 0 6px 6px 0;
         }
 
-        /* 主題色系設定 - 左/中區 */
-        .section-info { background-color: var(--info-light); border: 1px solid var(--info-border); }
-        .section-info::before { background-color: var(--info-main); }
-        
-        .section-car { background-color: var(--car-light); border: 1px solid var(--car-border); }
-        .section-car::before { background-color: var(--car-main); }
-        
-        .section-person { background-color: var(--person-light); border: 1px solid var(--person-border); }
-        .section-person::before { background-color: var(--person-main); }
-        
-        /* 主題色系設定 - 右區獨立產出 */
-        .section-out1 { background-color: var(--out1-light); border: 1px solid var(--out1-border); }
-        .section-out1::before { background-color: var(--out1-main); }
-        
-        .section-out2 { background-color: var(--out2-light); border: 1px solid var(--out2-border); }
-        .section-out2::before { background-color: var(--out2-main); }
+        /* 主題色系設定 */
+        .section-info { border-color: var(--info-border); }
+        .section-info::before { background: linear-gradient(180deg, var(--info-accent), var(--info-main)); }
 
-        .section-out3 { background-color: var(--out3-light); border: 1px solid var(--out3-border); }
-        .section-out3::before { background-color: var(--out3-main); }
+        .section-car { border-color: var(--car-border); }
+        .section-car::before { background: linear-gradient(180deg, var(--car-accent), var(--car-main)); }
+
+        .section-person { border-color: var(--person-border); }
+        .section-person::before { background: linear-gradient(180deg, var(--person-accent), var(--person-main)); }
+
+        .section-history { border-color: var(--hist-border); }
+        .section-history::before { background: var(--hist-main); }
+
+        .section-out1 { border-color: var(--out1-border); background: var(--out1-card-grad); }
+        .section-out1::before { background: linear-gradient(180deg, var(--out1-accent), var(--out1-main)); }
+
+        .section-out2 { border-color: var(--out2-border); background: var(--out2-card-grad); }
+        .section-out2::before { background: linear-gradient(180deg, var(--out2-accent), var(--out2-main)); }
+
+        .section-out3 { border-color: var(--out3-border); background: var(--out3-card-grad); }
+        .section-out3::before { background: linear-gradient(180deg, var(--out3-accent), var(--out3-main)); }
 
         .section-group h3 {
-            margin-top: 0;
-            margin-bottom: 24px;
-            font-size: 20px;
-            font-weight: 700;
+            margin: 0 0 18px 0;
+            font-size: 18px;
+            font-weight: 800;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             color: var(--text-main);
-            border-bottom: 2px dashed rgba(0,0,0,0.06);
-            padding-bottom: 16px;
+            border-bottom: 1.5px solid var(--divider-color);
+            padding-bottom: 12px;
+        }
+
+        .h3-right {
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }
 
         /* 數字統計標籤 */
         .count-badge {
-            margin-left: auto;
-            color: white;
-            padding: 4px 14px;
+            color: #ffffff;
+            padding: 3px 12px;
             border-radius: var(--radius-pill);
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 700;
-            box-shadow: inset 0 2px 4px rgba(255,255,255,0.3), 0 2px 5px rgba(0,0,0,0.1);
-            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            letter-spacing: 0.3px;
         }
-        .count-badge.car { background: linear-gradient(135deg, #ef4444, #dc2626); }
-        .count-badge.person { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .count-badge.car { background: linear-gradient(135deg, var(--car-accent), var(--car-main)); }
+        .count-badge.person { background: linear-gradient(135deg, var(--person-accent), var(--person-main)); }
+
+        .mini-clear-btn {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: var(--surface-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-pill);
+            padding: 3px 10px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .mini-clear-btn:hover {
+            color: #f87171;
+            border-color: var(--car-border);
+            background: var(--car-soft);
+        }
+        [data-theme="soft"] .mini-clear-btn:hover {
+            color: #b91c1c;
+        }
 
         /* 表單元素 */
-        label.field-label {
-            display: block;
-            font-size: 14px;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
+        .field-block {
+            margin-bottom: 18px;
+        }
+        .field-block:last-child {
+            margin-bottom: 0;
         }
 
-        input[type="text"], input[type="datetime-local"] {
+        label.field-label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        input[type="text"], input[type="date"], select {
             width: 100%;
-            padding: 14px 18px;
-            box-sizing: border-box;
-            border: 2px solid var(--border-color);
+            padding: 11px 14px;
+            border: 1.5px solid var(--border-color);
             border-radius: var(--radius-lg);
-            font-size: 16px;
-            background: #ffffff;
+            font-size: 15px;
+            background: var(--surface-bg);
             color: var(--text-main);
             transition: all 0.2s ease;
             font-family: inherit;
-            box-shadow: var(--shadow-sm);
         }
 
-        .section-info input:focus { border-color: var(--info-main); box-shadow: 0 0 0 4px var(--info-ring); outline: none; }
+        input::placeholder {
+            color: var(--text-muted);
+            opacity: 0.75;
+        }
+
+        input[type="text"]:hover, input[type="date"]:hover, select:hover {
+            border-color: var(--scrollbar-hover);
+            background: var(--surface-hover);
+        }
+
+        .section-info input:focus, .section-info select:focus {
+            background: var(--surface-hover);
+            border-color: var(--info-accent);
+            box-shadow: 0 0 0 3.5px var(--info-ring);
+            outline: none;
+        }
+
+        /* 24小時制時間輸入組合 */
+        .datetime-24h-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .datetime-24h-group input[type="date"] {
+            flex: 1 1 150px;
+            min-width: 0;
+        }
+        .time-24h-selects {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex: 0 0 auto;
+        }
+        .time-24h-selects select {
+            width: auto;
+            min-width: 72px;
+            padding: 11px 10px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        .time-sep {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
 
         /* 預設按鈕 (標籤) */
         .preset-group {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 12px;
+            gap: 6px;
+            margin-top: 9px;
         }
         .preset-btn {
-            font-size: 14px;
-            padding: 6px 16px;
-            background: #ffffff;
-            color: var(--text-muted);
+            font-size: 13px;
+            padding: 5px 12px;
+            background: var(--surface-bg);
+            color: var(--text-secondary);
             border-radius: var(--radius-pill);
             cursor: pointer;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.18s ease;
             user-select: none;
             border: 1px solid var(--border-color);
             font-weight: 600;
-            box-shadow: var(--shadow-sm);
         }
         .preset-btn:hover {
-            color: var(--info-main);
-            border-color: var(--info-main);
+            background: var(--info-soft);
+            color: var(--info-accent);
+            border-color: var(--info-accent);
             transform: translateY(-1px);
-            box-shadow: 0 4px 6px rgba(245, 158, 11, 0.1);
+        }
+        [data-theme="soft"] .preset-btn:hover {
+            color: var(--info-main);
         }
         .preset-btn:active { transform: scale(0.95); }
 
@@ -259,195 +526,292 @@
         .grid-options {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: 8px;
         }
         .checkbox-card {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background: #ffffff;
-            border: 2px solid var(--border-color);
-            padding: 10px 22px;
+            background: var(--surface-bg);
+            border: 1.5px solid var(--border-color);
+            padding: 7px 15px;
             border-radius: var(--radius-pill);
             cursor: pointer;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-            font-size: 15px;
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 14px;
             font-weight: 600;
             user-select: none;
-            color: var(--text-muted);
-            box-shadow: var(--shadow-sm);
+            color: var(--text-secondary);
         }
         .checkbox-card input { display: none; }
-        
+
         .checkbox-card:hover {
-            border-color: #94a3b8;
+            border-color: var(--scrollbar-hover);
+            background: var(--surface-hover);
             color: var(--text-main);
             transform: translateY(-1px);
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
         }
-        .checkbox-card:active { transform: scale(0.96); }
+        .checkbox-card:active { transform: scale(0.95); }
 
         .car-card.checked {
-            background: var(--car-main);
-            border-color: var(--car-main);
-            color: white;
+            background: linear-gradient(135deg, var(--car-accent), var(--car-main));
+            border-color: var(--car-accent);
+            color: #ffffff;
             box-shadow: 0 4px 12px var(--car-ring);
         }
-        
+
         .person-card.checked {
-            background: var(--person-main);
-            border-color: var(--person-main);
-            color: white;
+            background: linear-gradient(135deg, var(--person-accent), var(--person-main));
+            border-color: var(--person-accent);
+            color: #ffffff;
             box-shadow: 0 4px 12px var(--person-ring);
         }
 
         .category-badge {
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 800;
-            color: var(--person-main);
-            letter-spacing: 1px;
-            text-transform: uppercase;
+            color: var(--person-text);
+            letter-spacing: 0.8px;
             display: inline-block;
-            margin-top: 24px;
-            margin-bottom: 14px;
-            padding: 4px 12px;
-            background: rgba(59, 130, 246, 0.1);
+            margin-top: 16px;
+            margin-bottom: 10px;
+            padding: 3px 10px;
+            background: var(--person-soft);
+            border: 1px solid var(--person-border);
             border-radius: 6px;
         }
         .category-group:first-child .category-badge { margin-top: 0; }
 
-        /* 產出結果區塊文字框 */
+        /* 產出結果區塊文字框：深色/柔灰低眩光底 + 自動撐開 */
         .output-box {
-            background: #ffffff;
+            display: block;
+            width: 100%;
+            background: var(--surface-bg);
             color: var(--text-main);
-            padding: 20px;
+            padding: 15px 18px;
             border-radius: var(--radius-lg);
-            white-space: pre-wrap;
-            word-break: break-all;
-            font-family: ui-monospace, "Cascadia Code", Menlo, Monaco, Consolas, monospace;
-            font-size: 16px; 
-            line-height: 1.7;
-            min-height: 80px;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
-            transition: all 0.3s ease;
+            font-family: "SF Pro TC", "PingFang TC", "Microsoft JhengHei", ui-monospace, monospace;
+            font-size: 15.5px;
+            line-height: 1.75;
+            min-height: 96px;
+            resize: vertical;
+            overflow-y: hidden;
+            box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.14);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+        .output-box:focus {
+            outline: none;
+            background: var(--surface-hover);
         }
 
-        /* 個別產出框的邊框顏色 */
-        .section-out1 .output-box { border: 2px solid var(--out1-border); }
-        .section-out2 .output-box { border: 2px solid var(--out2-border); }
-        .section-out3 .output-box { border: 2px solid var(--out3-border); }
+        .section-out1 .output-box { border: 1.5px solid var(--out1-border); }
+        .section-out1 .output-box:focus { border-color: var(--out1-accent); box-shadow: 0 0 0 3.5px var(--out1-ring); }
 
-        /* 標題列的一鍵複製按鈕共用樣式 */
+        .section-out2 .output-box { border: 1.5px solid var(--out2-border); }
+        .section-out2 .output-box:focus { border-color: var(--out2-accent); box-shadow: 0 0 0 3.5px var(--out2-ring); }
+
+        .section-out3 .output-box { border: 1.5px solid var(--out3-border); }
+        .section-out3 .output-box:focus { border-color: var(--out3-accent); box-shadow: 0 0 0 3.5px var(--out3-ring); }
+
+        .edit-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* 標題列的一鍵複製按鈕 */
         .copy-header-btn {
             margin-left: auto;
-            color: white;
+            color: #ffffff;
             border: none;
-            padding: 8px 16px;
-            font-size: 14px;
+            padding: 7px 16px;
+            font-size: 13.5px;
             font-weight: 700;
             border-radius: var(--radius-pill);
             cursor: pointer;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.2s ease;
             display: inline-flex;
             justify-content: center;
             align-items: center;
             gap: 6px;
         }
         .copy-header-btn:hover {
-            transform: translateY(-2px);
-            filter: brightness(1.05);
+            transform: translateY(-1px);
+            filter: brightness(1.08);
         }
-        .copy-header-btn:active { 
-            transform: translateY(0) scale(0.96); 
-        }
+        .copy-header-btn:active { transform: scale(0.96); }
 
-        /* 獨立按鈕顏色 */
         .section-out1 .copy-header-btn {
-            background: linear-gradient(135deg, var(--out1-main), #059669);
-            box-shadow: 0 4px 12px var(--out1-ring);
+            background: linear-gradient(135deg, var(--out1-accent), var(--out1-main));
+            box-shadow: 0 4px 10px var(--out1-ring);
         }
-        .section-out1 .copy-header-btn:hover { box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35); }
-
         .section-out2 .copy-header-btn {
-            background: linear-gradient(135deg, var(--out2-main), #7c3aed);
-            box-shadow: 0 4px 12px var(--out2-ring);
+            background: linear-gradient(135deg, var(--out2-accent), var(--out2-main));
+            box-shadow: 0 4px 10px var(--out2-ring);
         }
-        .section-out2 .copy-header-btn:hover { box-shadow: 0 6px 16px rgba(139, 92, 246, 0.35); }
-
         .section-out3 .copy-header-btn {
-            background: linear-gradient(135deg, var(--out3-main), #be185d);
-            box-shadow: 0 4px 12px var(--out3-ring);
+            background: linear-gradient(135deg, var(--out3-accent), var(--out3-main));
+            box-shadow: 0 4px 10px var(--out3-ring);
         }
-        .section-out3 .copy-header-btn:hover { box-shadow: 0 6px 16px rgba(236, 72, 153, 0.35); }
 
-        /* 複製成功的共用樣式 */
         .copy-header-btn.success {
-            background: linear-gradient(135deg, #10b981, #059669) !important;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3) !important;
+            background: linear-gradient(135deg, #10b981, #047857) !important;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35) !important;
+        }
+
+        /* 最近紀錄區塊 */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+        .history-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            background: var(--surface-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            font-size: 14px;
+        }
+        .history-item:hover {
+            border-color: var(--person-accent);
+            background: var(--person-soft);
+        }
+        .history-item-meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .history-item-title {
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .history-item-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .history-restore {
+            font-size: 12px;
+            color: var(--person-text);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .history-empty {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 10px 0;
+        }
+
+        /* 右下角浮動提示 Toast */
+        .toast {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            background: var(--toast-bg);
+            color: var(--toast-text);
+            padding: 12px 20px;
+            border-radius: var(--radius-pill);
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+            opacity: 0;
+            transform: translateY(16px);
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 9999;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <div class="header-title">
-        <h2>📋 中山分隊案件處理情形 登打輔助系統</h2>
-    </div>
+    <!-- 頂部儀表板列 -->
+    <header class="top-bar">
+        <div class="brand-wrap">
+            <div class="brand-icon">🚒</div>
+            <div>
+                <h1>中山分隊案件處理情形 登打輔助系統</h1>
+                <div class="top-bar-sub">24小時制即時產出 ｜ 自動暫存草稿 ｜ 護眼低眩光介面</div>
+            </div>
+        </div>
+        <div class="top-actions">
+            <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="切換深色護眼 / 柔和暖灰模式">
+                🌿 切換柔和暖灰
+            </button>
+            <button class="reset-all-btn" onclick="resetForm()" title="清空目前所有欄位並重設為現在時間">
+                🔄 一鍵清空重置
+            </button>
+        </div>
+    </header>
 
     <div class="main-layout">
-        <!-- 左區：基本案件資訊 -->
+        <!-- 左區：基本案件資訊 + 最近紀錄 -->
         <div class="column">
             <div class="section-group section-info">
                 <h3>1. 📍 基本案件資訊</h3>
-                
-                <div style="margin-bottom: 24px;">
-                    <label class="field-label">案件時間</label>
-                    <input type="datetime-local" id="caseTime" onchange="updateOutput()">
+
+                <div class="field-block">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                        <label class="field-label" style="margin-bottom: 0;">案件時間 (24小時制)</label>
+                        <span class="preset-btn" style="padding: 3px 10px; font-size: 12px;" onclick="initCaseTime(); updateOutput();">⏱ 設為現在</span>
+                    </div>
+                    <div class="datetime-24h-group">
+                        <input type="date" id="caseDate" onchange="updateOutput()">
+                        <div class="time-24h-selects">
+                            <select id="caseHour" onchange="updateOutput()" aria-label="時"></select>
+                            <span class="time-sep">:</span>
+                            <select id="caseMinute" onchange="updateOutput()" aria-label="分"></select>
+                        </div>
+                    </div>
                 </div>
 
-                <div style="margin-bottom: 24px;">
+                <div class="field-block">
                     <label class="field-label">案件地址</label>
                     <input type="text" id="address" value="" placeholder="請輸入案件地址..." oninput="updateOutput()">
-                    <!-- 案件地址快速按鈕 -->
-                    <div class="preset-group">
-                        <span class="preset-btn" onclick="quickFill('address', '太平區')">太平區</span>
-                        <span class="preset-btn" onclick="quickFill('address', '北屯區')">北屯區</span>
-                        <span class="preset-btn" onclick="quickFill('address', '北區')">北區</span>
-                        <span class="preset-btn" onclick="quickFill('address', '東區')">東區</span>
-                        <span class="preset-btn" onclick="quickFill('address', '中區')">中區</span>
-                        <span class="preset-btn" onclick="quickFill('address', '西區')">西區</span>
-                        <span class="preset-btn" onclick="quickFill('address', '大里區')">大里區</span>
-                    </div>
+                    <div class="preset-group" id="addressPresets"></div>
                 </div>
 
-                <div style="margin-bottom: 24px;">
+                <div class="field-block">
                     <label class="field-label">案件類別</label>
-                    <input type="text" id="dutyType" value="" placeholder="例如：火警、救護..." oninput="updateOutput()">
-                    <div class="preset-group">
-                        <span class="preset-btn" onclick="quickFill('dutyType', '住宅火警')">住宅火警</span>
-                        <span class="preset-btn" onclick="quickFill('dutyType', '工廠火警')">工廠火警</span>
-                        <span class="preset-btn" onclick="quickFill('dutyType', '雜草火警')">雜草火警</span>
-                        <span class="preset-btn" onclick="quickFill('dutyType', '電線桿火警')">電線桿火警</span>
-                        <span class="preset-btn" onclick="quickFill('dutyType', '災害搶救')">災害搶救</span>
-                        <span class="preset-btn" onclick="quickFill('dutyType', '瓦斯外洩')">瓦斯外洩</span>
-                        <span class="preset-btn" onclick="quickFill('dutyType', '車禍救助')">車禍救助</span>
-                        <span class="preset-btn" onclick="quickFill('dutyType', '破門救助')">破門救助</span>
-                        <span class="preset-btn" onclick="quickFill('dutyType', '電梯受困')">電梯受困</span>
-                    </div>
+                    <input type="text" id="dutyType" value="" placeholder="例如：住宅火警、災害搶救..." oninput="updateOutput()">
+                    <div class="preset-group" id="dutyTypePresets"></div>
                 </div>
 
-                <div>
+                <div class="field-block">
                     <label class="field-label">處理情形</label>
                     <input type="text" id="statusNote" value="" placeholder="請簡述處理情形..." oninput="updateOutput()">
-                    <div class="preset-group">
-                        <span class="preset-btn" onclick="quickFill('statusNote', '中途取消')">中途取消</span>
-                        <span class="preset-btn" onclick="quickFill('statusNote', '警報器誤動作')">警報器誤動作</span>
-                        <span class="preset-btn" onclick="quickFill('statusNote', '現場為誤報')">現場為誤報</span>
-                        <span class="preset-btn" onclick="quickFill('statusNote', '民眾已自行撲滅')">民眾已自行撲滅</span>
-                        <span class="preset-btn" onclick="quickFill('statusNote', 'RIT小組現場待命')">RIT小組現場待命</span>
-                        <span class="preset-btn" onclick="quickFill('statusNote', '協助脫困後確認無須送醫')">協助脫困後確認無須送醫</span>
-                    </div>
+                    <div class="preset-group" id="statusNotePresets"></div>
                 </div>
+            </div>
+
+            <!-- 最近複製紀錄 -->
+            <div class="section-group section-history">
+                <h3>
+                    🕒 最近紀錄
+                    <span style="font-size: 12px; color: var(--text-muted); font-weight: 500;">(點擊還原)</span>
+                    <div class="h3-right">
+                        <button class="mini-clear-btn" onclick="clearHistory()">清除紀錄</button>
+                    </div>
+                </h3>
+                <div id="historyList" class="history-list"></div>
             </div>
         </div>
 
@@ -456,248 +820,518 @@
             <!-- 區塊二：出勤車輛 -->
             <div class="section-group section-car">
                 <h3>
-                    2. 🚒 出勤車輛 
-                    <span style="font-size: 14px; color: var(--text-muted); font-weight: normal;">(可複選)</span>
-                    <span id="carCountBadge" class="count-badge car">0 車</span>
+                    2. 🚒 出勤車輛
+                    <div class="h3-right">
+                        <button class="mini-clear-btn" onclick="clearCars()">全清</button>
+                        <span id="carCountBadge" class="count-badge car">0 車</span>
+                    </div>
                 </h3>
-                <div id="carList" class="grid-options">
-                    <label class="checkbox-card car-card" onclick="toggleCard(this)"><input type="checkbox" value="11車"> 11車</label>
-                    <label class="checkbox-card car-card" onclick="toggleCard(this)"><input type="checkbox" value="12車"> 12車</label>
-                    <label class="checkbox-card car-card" onclick="toggleCard(this)"><input type="checkbox" value="16車"> 16車</label>
-                    <label class="checkbox-card car-card" onclick="toggleCard(this)"><input type="checkbox" value="33車"> 33車</label>
-                    <label class="checkbox-card car-card" onclick="toggleCard(this)"><input type="checkbox" value="41車"> 41車</label>
-                    <label class="checkbox-card car-card" onclick="toggleCard(this)"><input type="checkbox" value="42車"> 42車</label>
-                    <label class="checkbox-card car-card" onclick="toggleCard(this)"><input type="checkbox" value="43車"> 43車</label>
-                    <label class="checkbox-card car-card" onclick="toggleCard(this)"><input type="checkbox" value="51車"> 51車</label>
-                    <label class="checkbox-card car-card" onclick="toggleCard(this)"><input type="checkbox" value="61車"> 61車</label>
-                    <label class="checkbox-card car-card" onclick="toggleCard(this)"><input type="checkbox" value="91車"> 91車</label>
-                    <label class="checkbox-card car-card" onclick="toggleCard(this)"><input type="checkbox" value="92車"> 92車</label>
-                </div>
+                <div id="carList" class="grid-options"></div>
             </div>
 
             <!-- 區塊三：出勤人員 -->
             <div class="section-group section-person">
                 <h3>
-                    3. 👨‍🚒 出勤人員 
-                    <span style="font-size: 14px; color: var(--text-muted); font-weight: normal;">(可複選)</span>
-                    <span id="personCountBadge" class="count-badge person">0 人</span>
+                    3. 👨‍🚒 出勤人員
+                    <div class="h3-right">
+                        <button class="mini-clear-btn" onclick="clearPersons()">全清</button>
+                        <span id="personCountBadge" class="count-badge person">0 人</span>
+                    </div>
                 </h3>
-                
-                <div class="category-group">
-                    <span class="category-badge">分隊長</span>
-                    <div class="grid-options">
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="分隊長" value="歐顯孝"> 歐顯孝</label>
-                    </div>
-                </div>
 
-                <div class="category-group">
-                    <span class="category-badge">小隊長</span>
-                    <div class="grid-options">
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="小隊長" value="曾世璿"> 曾世璿</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="小隊長" value="黃健閔"> 黃健閔</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="小隊長" value="蔡昇志"> 蔡昇志</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="小隊長" value="吳柏佑"> 吳柏佑</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="小隊長" value="楊春長"> 楊春長</label>
-                    </div>
-                </div>
-
-                <div class="category-group">
-                    <span class="category-badge">隊員</span>
-                    <div class="grid-options">
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="謝咏勲"> 謝咏勲</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="游登翔"> 游登翔</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="廖唯伸"> 廖唯伸</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="施明谷"> 施明谷</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="魏志宇"> 魏志宇</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="林育豪"> 林育豪</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="范庭嘉"> 范庭嘉</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="張心愛"> 張心愛</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="施智偉"> 施智偉</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="吳康豪"> 吳康豪</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="古奇峯"> 古奇峯</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="侯鈞婷"> 侯鈞婷</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="盧功榮"> 盧功榮</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="蔡侑築"> 蔡侑築</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="華昱銘"> 華昱銘</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="廖延宗"> 廖延宗</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="劉羽程"> 劉羽程</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="王柏翔"> 王柏翔</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="蘇信衡"> 蘇信衡</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="黃榮祥"> 黃榮祥</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="來祐興"> 來祐興</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="陳建銘"> 陳建銘</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="陳俞霈"> 陳俞霈</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="林峰玉"> 林峰玉</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="李佳陽"> 李佳陽</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="林晨賢"> 林晨賢</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="吳晟豪"> 吳晟豪</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="廖晟翔"> 廖晟翔</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="洪祥倫"> 洪祥倫</label>
-                        <label class="checkbox-card person-card" onclick="toggleCard(this)"><input type="checkbox" class="person-chk" data-title="隊員" value="廖芳瑜"> 廖芳瑜</label>
-                                </div>
-                </div>
+                <div id="personContainer"></div>
             </div>
         </div>
 
         <!-- 右區：產出文字結果 -->
         <div class="column sticky-column">
-            
+
             <!-- 區塊四：初報 (綠色系) -->
             <div class="section-group section-out1">
                 <h3>
                     4. 📝 分隊初報
-                    <button class="copy-header-btn" id="copyBtnInitial" onclick="copyText('outputBoxInitial', 'copyBtnInitial')">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <button class="copy-header-btn" id="copyBtnInitial" onclick="copyText('outputBoxInitial', 'copyBtnInitial', '分隊初報')">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                         複製
                     </button>
                 </h3>
-                <div id="outputBoxInitial" class="output-box"></div>
+                <textarea id="outputBoxInitial" class="output-box" oninput="autoResizeTextarea(this)"></textarea>
+                <div class="edit-hint">
+                    <span>※ 可直接點擊框內手動微調文字</span>
+                </div>
             </div>
 
             <!-- 區塊五：結報 (紫色系) -->
             <div class="section-group section-out2">
                 <h3>
                     5. 📝 分隊結報
-                    <button class="copy-header-btn" id="copyBtnFinal" onclick="copyText('outputBoxFinal', 'copyBtnFinal')">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <button class="copy-header-btn" id="copyBtnFinal" onclick="copyText('outputBoxFinal', 'copyBtnFinal', '分隊結報')">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                         複製
                     </button>
                 </h3>
-                <div id="outputBoxFinal" class="output-box"></div>
+                <textarea id="outputBoxFinal" class="output-box" oninput="autoResizeTextarea(this)"></textarea>
+                <div class="edit-hint">
+                    <span>※ 可直接點擊框內手動微調文字</span>
+                </div>
             </div>
 
             <!-- 區塊六：處理情形 (粉色系) -->
             <div class="section-group section-out3">
                 <h3>
                     6. 📝 分隊處理情形
-                    <button class="copy-header-btn" id="copyBtn" onclick="copyText('outputBox', 'copyBtn')">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <button class="copy-header-btn" id="copyBtn" onclick="copyText('outputBox', 'copyBtn', '分隊處理情形')">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                         複製
                     </button>
                 </h3>
-                <div id="outputBox" class="output-box"></div>
+                <textarea id="outputBox" class="output-box" oninput="autoResizeTextarea(this)"></textarea>
+                <div class="edit-hint">
+                    <span>※ 可直接點擊框內手動微調文字</span>
+                </div>
             </div>
 
         </div>
     </div>
 </div>
 
+<div id="toast" class="toast"></div>
+
 <script>
-// 初始化時設定預設時間為「現在時間」
-function initCaseTime() {
-    const now = new Date();
-    const offset = now.getTimezoneOffset() * 60000;
-    const localISOTime = (new Date(now - offset)).toISOString().slice(0, 16);
-    document.getElementById('caseTime').value = localISOTime;
+/* =========================================
+   設定區：日後人員調動、換車號或增減快捷鈕，改這裡即可
+   ========================================= */
+const CONFIG = {
+    addressPresets: ['太平區', '北屯區', '北區', '東區', '中區', '西區', '大里區'],
+    dutyTypePresets: ['住宅火警', '工廠火警', '雜草火警', '電線桿火警', '災害搶救', '瓦斯外洩', '車禍救助', '破門救助', '電梯受困'],
+    statusNotePresets: ['中途取消', '警報器誤動作', '現場為誤報', '民眾已自行撲滅', 'RIT小組現場待命', '協助脫困後確認無須送醫'],
+    cars: ['11車', '12車', '16車', '33車', '41車', '42車', '43車', '51車', '61車', '91車', '92車'],
+    personnel: [
+        {
+            title: '分隊長',
+            members: ['歐顯孝']
+        },
+        {
+            title: '小隊長',
+            members: ['曾世璿', '黃健閔', '蔡昇志', '吳柏佑', '楊春長']
+        },
+        {
+            title: '隊員',
+            members: [
+                '謝咏勲', '游登翔', '廖唯伸', '施明谷', '魏志宇',
+                '林育豪', '范庭嘉', '張心愛', '施智偉', '吳康豪',
+                '古奇峯', '侯鈞婷', '盧功榮', '蔡侑築', '華昱銘',
+                '廖延宗', '劉羽程', '王柏翔', '蘇信衡', '黃榮祥',
+                '來祐興', '陳建銘', '陳俞霈', '林峰玉', '李佳陽',
+                '林晨賢', '吳晟豪', '廖晟翔', '洪祥倫', '廖芳瑜'
+            ]
+        }
+    ]
+};
+
+const STORAGE_DRAFT_KEY = 'zhongshan_drl_draft_v2';
+const STORAGE_HISTORY_KEY = 'zhongshan_drl_history_v2';
+const STORAGE_THEME_KEY = 'zhongshan_drl_theme_v1';
+let toastTimer = null;
+
+/* =========================================
+   護眼主題切換 (預設深色護眼 / 可切換柔和暖灰)
+   ========================================= */
+function applyTheme(theme) {
+    const validTheme = (theme === 'soft') ? 'soft' : 'dark';
+    document.documentElement.setAttribute('data-theme', validTheme);
+    const btn = document.getElementById('themeToggleBtn');
+    if (btn) {
+        btn.textContent = (validTheme === 'dark') ? '🌿 切換柔和暖灰' : '🌙 切換深色護眼';
+    }
+    try {
+        localStorage.setItem(STORAGE_THEME_KEY, validTheme);
+    } catch (e) {}
 }
 
-// 將 datetime-local 轉換為民國年格式
-function formatTaiwanTime(dateString) {
+function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = (current === 'dark') ? 'soft' : 'dark';
+    applyTheme(next);
+    showToast(next === 'dark' ? '🌙 已切換為深色護眼模式' : '🌿 已切換為柔和暖灰模式');
+}
+
+/* =========================================
+   自動撐開 Textarea 高度，確保文字完整顯示不截斷
+   ========================================= */
+function autoResizeTextarea(el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = Math.max(el.scrollHeight + 4, 96) + 'px';
+}
+
+function autoResizeAllOutputs() {
+    autoResizeTextarea(document.getElementById('outputBoxInitial'));
+    autoResizeTextarea(document.getElementById('outputBoxFinal'));
+    autoResizeTextarea(document.getElementById('outputBox'));
+}
+
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+    }, 2000);
+}
+
+/* =========================================
+   動態渲染介面
+   ========================================= */
+function renderPresets(containerId, targetInputId, items, focusAfter = false) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    items.forEach(text => {
+        const span = document.createElement('span');
+        span.className = 'preset-btn';
+        span.textContent = text;
+        span.onclick = () => quickFill(targetInputId, text, focusAfter);
+        container.appendChild(span);
+    });
+}
+
+function renderCars() {
+    const carList = document.getElementById('carList');
+    carList.innerHTML = '';
+    CONFIG.cars.forEach(car => {
+        const label = document.createElement('label');
+        label.className = 'checkbox-card car-card';
+
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.value = car;
+        input.addEventListener('change', () => {
+            label.classList.toggle('checked', input.checked);
+            updateOutput();
+        });
+
+        label.appendChild(input);
+        label.appendChild(document.createTextNode(' ' + car));
+        carList.appendChild(label);
+    });
+}
+
+function renderPersonnel() {
+    const container = document.getElementById('personContainer');
+    container.innerHTML = '';
+
+    CONFIG.personnel.forEach(group => {
+        const groupDiv = document.createElement('div');
+        groupDiv.className = 'category-group';
+
+        const badge = document.createElement('span');
+        badge.className = 'category-badge';
+        badge.textContent = group.title;
+        groupDiv.appendChild(badge);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid-options';
+
+        group.members.forEach(name => {
+            const label = document.createElement('label');
+            label.className = 'checkbox-card person-card';
+
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.className = 'person-chk';
+            input.setAttribute('data-title', group.title);
+            input.value = name;
+            input.addEventListener('change', () => {
+                label.classList.toggle('checked', input.checked);
+                updateOutput();
+            });
+
+            label.appendChild(input);
+            label.appendChild(document.createTextNode(' ' + name));
+            grid.appendChild(label);
+        });
+
+        groupDiv.appendChild(grid);
+        container.appendChild(groupDiv);
+    });
+}
+
+/* =========================================
+   24 小時制時間處理
+   ========================================= */
+function initTimeOptions() {
+    const hourSelect = document.getElementById('caseHour');
+    const minuteSelect = document.getElementById('caseMinute');
+    hourSelect.innerHTML = '';
+    minuteSelect.innerHTML = '';
+
+    for (let h = 0; h < 24; h++) {
+        const val = String(h).padStart(2, '0');
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        hourSelect.appendChild(opt);
+    }
+    for (let m = 0; m < 60; m++) {
+        const val = String(m).padStart(2, '0');
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        minuteSelect.appendChild(opt);
+    }
+}
+
+function initCaseTime() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+
+    document.getElementById('caseDate').value = `${year}-${month}-${day}`;
+    document.getElementById('caseHour').value = hours;
+    document.getElementById('caseMinute').value = minutes;
+}
+
+function formatTaiwanTime(dateString, hourStr, minStr) {
     if (!dateString) return '___';
-    const dateObj = new Date(dateString);
-    if (isNaN(dateObj.getTime())) return '___';
-    
-    const twYear = dateObj.getFullYear() - 1911;
-    const month = String(dateObj.getMonth() + 1).padStart(2, '0');
-    const day = String(dateObj.getDate()).padStart(2, '0');
-    const hours = String(dateObj.getHours()).padStart(2, '0');
-    const minutes = String(dateObj.getMinutes()).padStart(2, '0');
-    
+    const parts = dateString.split('-');
+    if (parts.length !== 3) return '___';
+
+    const twYear = parseInt(parts[0], 10) - 1911;
+    const month = parts[1];
+    const day = parts[2];
+    const hours = hourStr || '00';
+    const minutes = minStr || '00';
+
     return `${twYear}年${month}月${day}日${hours}時${minutes}分`;
 }
 
-// 快速輸入按鈕微動畫與填入
-function quickFill(elementId, text) {
+/* =========================================
+   快速填入與清空互動
+   ========================================= */
+function quickFill(elementId, text, focusAfter = false) {
     const inputEl = document.getElementById(elementId);
     inputEl.value = text;
-    
+
     inputEl.style.transition = 'all 0.2s ease';
-    inputEl.style.transform = 'scale(1.02)';
-    inputEl.style.boxShadow = '0 0 0 4px rgba(245, 158, 11, 0.3)';
-    
+    inputEl.style.transform = 'scale(1.015)';
+    inputEl.style.boxShadow = '0 0 0 3.5px var(--info-ring)';
+
     setTimeout(() => {
         inputEl.style.transform = 'scale(1)';
-        inputEl.style.boxShadow = 'var(--shadow-sm)';
+        inputEl.style.boxShadow = '';
     }, 200);
 
-    updateOutput();
-}
-
-// 切換選取狀態
-function toggleCard(card) {
-    const checkbox = card.querySelector('input[type="checkbox"]');
-    checkbox.checked = !checkbox.checked;
-    
-    if (checkbox.checked) {
-        card.classList.add('checked');
-    } else {
-        card.classList.remove('checked');
+    if (focusAfter) {
+        inputEl.focus();
+        inputEl.setSelectionRange(inputEl.value.length, inputEl.value.length);
     }
-    
+
     updateOutput();
 }
 
-// 文字與數字更新
+function clearCars() {
+    document.querySelectorAll('#carList input[type="checkbox"]').forEach(chk => {
+        chk.checked = false;
+        chk.closest('.checkbox-card').classList.remove('checked');
+    });
+    updateOutput();
+}
+
+function clearPersons() {
+    document.querySelectorAll('.person-chk').forEach(chk => {
+        chk.checked = false;
+        chk.closest('.checkbox-card').classList.remove('checked');
+    });
+    updateOutput();
+}
+
+/* =========================================
+   產出文字與暫存
+   ========================================= */
+function getCurrentState() {
+    return {
+        caseDate: document.getElementById('caseDate').value,
+        caseHour: document.getElementById('caseHour').value,
+        caseMinute: document.getElementById('caseMinute').value,
+        address: document.getElementById('address').value,
+        dutyType: document.getElementById('dutyType').value,
+        statusNote: document.getElementById('statusNote').value,
+        cars: Array.from(document.querySelectorAll('#carList input[type="checkbox"]:checked')).map(c => c.value),
+        persons: Array.from(document.querySelectorAll('.person-chk:checked')).map(p => ({
+            title: p.getAttribute('data-title'),
+            name: p.value
+        }))
+    };
+}
+
+function applyState(state) {
+    if (!state) return;
+    if (state.caseDate) document.getElementById('caseDate').value = state.caseDate;
+    if (state.caseHour) document.getElementById('caseHour').value = state.caseHour;
+    if (state.caseMinute) document.getElementById('caseMinute').value = state.caseMinute;
+    document.getElementById('address').value = state.address || '';
+    document.getElementById('dutyType').value = state.dutyType || '';
+    document.getElementById('statusNote').value = state.statusNote || '';
+
+    const carSet = new Set(state.cars || []);
+    document.querySelectorAll('#carList input[type="checkbox"]').forEach(chk => {
+        chk.checked = carSet.has(chk.value);
+        chk.closest('.checkbox-card').classList.toggle('checked', chk.checked);
+    });
+
+    const personSet = new Set((state.persons || []).map(p => p.title + '|' + p.name));
+    document.querySelectorAll('.person-chk').forEach(chk => {
+        const key = chk.getAttribute('data-title') + '|' + chk.value;
+        chk.checked = personSet.has(key);
+        chk.closest('.checkbox-card').classList.toggle('checked', chk.checked);
+    });
+
+    updateOutput();
+}
+
 function updateOutput() {
-    const rawTime = document.getElementById('caseTime').value;
-    const caseTime = formatTaiwanTime(rawTime);
+    const rawDate = document.getElementById('caseDate').value;
+    const rawHour = document.getElementById('caseHour').value;
+    const rawMinute = document.getElementById('caseMinute').value;
+    const caseTime = formatTaiwanTime(rawDate, rawHour, rawMinute);
     const address = document.getElementById('address').value.trim() || '___';
     const dutyType = document.getElementById('dutyType').value.trim() || '___';
     const statusNote = document.getElementById('statusNote').value.trim() || '___';
 
     const carCheckboxes = document.querySelectorAll('#carList input[type="checkbox"]:checked');
-    let carCount = carCheckboxes.length;
-    let carsArr = Array.from(carCheckboxes).map(chk => chk.value.replace('車',''));
-    let carsStr = carsArr.length > 0 ? carsArr.join('、') + '車' : '___車';
-    
+    const carCount = carCheckboxes.length;
+    const carsArr = Array.from(carCheckboxes).map(chk => chk.value.replace('車', ''));
+    const carsStr = carsArr.length > 0 ? carsArr.join('、') + '車' : '___車';
     document.getElementById('carCountBadge').innerText = carCount + ' 車';
 
     const personCheckboxes = document.querySelectorAll('.person-chk:checked');
-    let personCount = personCheckboxes.length;
-    
+    const personCount = personCheckboxes.length;
     document.getElementById('personCountBadge').innerText = personCount + ' 人';
-    
-    let leaderStr = personCount > 0 
-        ? (personCheckboxes[0].getAttribute('data-title') + personCheckboxes[0].value) 
+
+    const leaderStr = personCount > 0
+        ? (personCheckboxes[0].getAttribute('data-title') + personCheckboxes[0].value)
         : '___(帶隊官)';
 
-    let grouped = {};
+    const grouped = {};
     personCheckboxes.forEach(chk => {
-        let title = chk.getAttribute('data-title');
-        let name = chk.value;
+        const title = chk.getAttribute('data-title');
+        const name = chk.value;
         if (!grouped[title]) grouped[title] = [];
         grouped[title].push(name);
     });
 
-    let groupStrs = [];
+    const groupStrs = [];
     ['分隊長', '小隊長', '隊員'].forEach(title => {
         if (grouped[title] && grouped[title].length > 0) {
             groupStrs.push(title + grouped[title].join('、'));
         }
     });
-    let personsStr = groupStrs.length > 0 ? groupStrs.join('，') + '。' : '無。';
+    const personsStr = groupStrs.length > 0 ? groupStrs.join('，') + '。' : '無。';
 
-    let textInitial = `中山分隊報告(初報):\n一、本局於${caseTime}受理${address}${dutyType}，派遣中山${carsStr}共${carCount}車${personCount}人，由${leaderStr}帶隊前往。`;
-    
-    let textFinal = `中山分隊報告(結報):\n一、本局於${caseTime}受理${address}${dutyType}，派遣中山${carsStr}共${carCount}車${personCount}人，由${leaderStr}帶隊前往。\n二、${statusNote}。`;
-    
-    let textProcess = `中山分隊處理情形：\n一、至${address}執行${dutyType}勤務。\n二、${statusNote}。\n三、出勤車輛:${carsStr}。\n四、出勤人員:${personsStr}`;
+    const textInitial = `中山分隊報告(初報):\n一、本局於${caseTime}受理${address}${dutyType}，派遣中山${carsStr}共${carCount}車${personCount}人，由${leaderStr}帶隊前往。`;
+    const textFinal = `中山分隊報告(結報):\n一、本局於${caseTime}受理${address}${dutyType}，派遣中山${carsStr}共${carCount}車${personCount}人，由${leaderStr}帶隊前往。\n二、${statusNote}。`;
+    const textProcess = `中山分隊處理情形：\n一、至${address}執行${dutyType}勤務。\n二、${statusNote}。\n三、出勤車輛:${carsStr}。\n四、出勤人員:${personsStr}`;
 
-    document.getElementById('outputBoxInitial').innerText = textInitial;
-    document.getElementById('outputBoxFinal').innerText = textFinal;
-    document.getElementById('outputBox').innerText = textProcess;
+    document.getElementById('outputBoxInitial').value = textInitial;
+    document.getElementById('outputBoxFinal').value = textFinal;
+    document.getElementById('outputBox').value = textProcess;
+
+    autoResizeAllOutputs();
+
+    try {
+        localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(getCurrentState()));
+    } catch (e) {}
 }
 
-// 複製功能與成功特效
-function copyText(boxId, btnId) {
+/* =========================================
+   複製與歷史紀錄
+   ========================================= */
+function saveToHistory() {
+    const state = getCurrentState();
+    if (!state.address.trim() && !state.dutyType.trim() && state.cars.length === 0) return;
+
+    try {
+        let history = JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY) || '[]');
+        const sig = `${state.caseDate} ${state.caseHour}:${state.caseMinute}|${state.address}|${state.dutyType}`;
+        history = history.filter(item => item.sig !== sig);
+        history.unshift({
+            sig,
+            savedAt: `${state.caseDate} ${state.caseHour}:${state.caseMinute}`,
+            state
+        });
+        history = history.slice(0, 10);
+        localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(history));
+        renderHistory();
+    } catch (e) {}
+}
+
+function renderHistory() {
+    const listEl = document.getElementById('historyList');
+    let history = [];
+    try {
+        history = JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY) || '[]');
+    } catch (e) {}
+
+    if (history.length === 0) {
+        listEl.innerHTML = '<div class="history-empty">尚無紀錄（按下複製後會自動儲存）</div>';
+        return;
+    }
+
+    listEl.innerHTML = '';
+    history.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.onclick = () => {
+            applyState(item.state);
+            showToast('已還原歷史案件紀錄');
+        };
+
+        const addr = item.state.address || '(未填地址)';
+        const type = item.state.dutyType || '(未填類別)';
+        const carCnt = (item.state.cars || []).length;
+        const personCnt = (item.state.persons || []).length;
+
+        div.innerHTML = `
+            <div class="history-item-meta">
+                <div class="history-item-title">${escapeHtml(addr)} - ${escapeHtml(type)}</div>
+                <div class="history-item-sub">${escapeHtml(item.savedAt)} ｜ ${carCnt}車${personCnt}人</div>
+            </div>
+            <span class="history-restore">還原</span>
+        `;
+        listEl.appendChild(div);
+    });
+}
+
+function clearHistory() {
+    if (!confirm('確定要清除所有最近紀錄嗎？')) return;
+    localStorage.removeItem(STORAGE_HISTORY_KEY);
+    renderHistory();
+    showToast('已清除所有最近紀錄');
+}
+
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function copyText(boxId, btnId, labelName) {
     const outputBox = document.getElementById(boxId);
-    navigator.clipboard.writeText(outputBox.innerText).then(() => {
+    navigator.clipboard.writeText(outputBox.value).then(() => {
+        saveToHistory();
         const btn = document.getElementById(btnId);
         const originalContent = btn.innerHTML;
-        
+
         btn.classList.add('success');
-        btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> 已複製`;
-        
+        btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> 已複製`;
+        showToast(`✅ 已複製「${labelName}」`);
+
         setTimeout(() => {
             btn.classList.remove('success');
             btn.innerHTML = originalContent;
@@ -705,9 +1339,56 @@ function copyText(boxId, btnId) {
     });
 }
 
-window.onload = function() {
+function resetForm() {
+    document.getElementById('address').value = '';
+    document.getElementById('dutyType').value = '';
+    document.getElementById('statusNote').value = '';
+
+    document.querySelectorAll('#carList input[type="checkbox"], .person-chk').forEach(chk => {
+        chk.checked = false;
+        chk.closest('.checkbox-card').classList.remove('checked');
+    });
+
     initCaseTime();
     updateOutput();
+    localStorage.removeItem(STORAGE_DRAFT_KEY);
+    showToast('🔄 已清空並重設為現在時間');
+}
+
+/* =========================================
+   啟動初始化與視窗縮放自適應
+   ========================================= */
+window.addEventListener('resize', autoResizeAllOutputs);
+
+window.onload = function() {
+    // 載入上次選擇的護眼主題 (預設為深色護眼)
+    let savedTheme = 'dark';
+    try {
+        savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || 'dark';
+    } catch (e) {}
+    applyTheme(savedTheme);
+
+    renderPresets('addressPresets', 'address', CONFIG.addressPresets, true);
+    renderPresets('dutyTypePresets', 'dutyType', CONFIG.dutyTypePresets, false);
+    renderPresets('statusNotePresets', 'statusNote', CONFIG.statusNotePresets, false);
+    renderCars();
+    renderPersonnel();
+    initTimeOptions();
+    initCaseTime();
+
+    try {
+        const draft = localStorage.getItem(STORAGE_DRAFT_KEY);
+        if (draft) {
+            applyState(JSON.parse(draft));
+        } else {
+            updateOutput();
+        }
+    } catch (e) {
+        updateOutput();
+    }
+
+    renderHistory();
+    autoResizeAllOutputs();
 };
 </script>
 
